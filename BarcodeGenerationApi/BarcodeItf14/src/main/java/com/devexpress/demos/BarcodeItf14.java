@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeItf14 {
-    static final String DEFAULT_DATA = "0123456709498765432101234567891";
+    static final String DEFAULT_DATA = "0952123454321";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeItf14.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "itf14.png";

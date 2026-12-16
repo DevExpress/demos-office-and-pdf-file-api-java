@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """
-Launch every installed Java console demo and treat a non-zero exit code as a failure.
+Run the console demos installed with --init-script .github/scripts/demo-run-info.gradle.
+Each demo must exit successfully and create a non-empty file in Output/<DemoName>.
 Usage:
     run-java-demos.py <demos-dir> [--timeout SECONDS] [--report PATH]
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
@@ -29,55 +30,25 @@ def java_command() -> str:
     return "java"
 
 
-def read_main_class(jar: Path):
-    """Return the Main-Class from a jar's manifest, or None (unfolds RFC822 continuation lines)."""
-    try:
-        with zipfile.ZipFile(jar) as zf:
-            raw = zf.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
-    except (KeyError, zipfile.BadZipFile, OSError):
-        return None
-    lines: list[str] = []
-    for line in raw.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        if line.startswith(" ") and lines:  # continuation of the previous header
-            lines[-1] += line[1:]
-        else:
-            lines.append(line)
-    for line in lines:
-        if line.lower().startswith("main-class:"):
-            return line.split(":", 1)[1].strip() or None
-    return None
-
-
 def discover(demos_dir: Path):
-    """Return sorted (classname, name, lib_dir, main_class) for every runnable installed demo."""
-    demos = []
-    for lib_dir in sorted(demos_dir.glob("**/build/install/*/lib")):
-        dist_name = lib_dir.parent.name  # .../install/<dist_name>/lib
-        app_jar = lib_dir / f"{dist_name}.jar"
-        main_class = read_main_class(app_jar) if app_jar.is_file() else None
-        if main_class is None:  # fall back to any jar in lib/ that declares a Main-Class
-            for jar in sorted(lib_dir.glob("*.jar")):
-                main_class = read_main_class(jar)
-                if main_class:
-                    break
-        if not main_class:
-            # Intermediate grouping project (no application entry point) - nothing to run.
-            continue
-        # lib -> <dist> -> install -> build -> <project dir>
-        proj_dir = lib_dir.parents[3]
-        rel = proj_dir.relative_to(demos_dir)
-        parent = str(rel.parent)
-        classname = parent.replace(os.sep, ".") if parent not in (".", "") else dist_name
-        demos.append((classname, dist_name, lib_dir, main_class))
-    return demos
+    """Return (project folder, demo-run.json files) pairs for all source projects, including projects without install or launch metadata."""
+    projects = {src.parents[2]: [] for src in demos_dir.glob("**/src/main/java")}
+    for info in demos_dir.glob("**/build/install/*/demo-run.json"):
+        projects.setdefault(info.parents[3], []).append(info)
+    return sorted(projects.items())
 
 
-def run_one(java: str, lib_dir: Path, main_class: str, timeout: int):
+def run_one(java: str, project: Path, configs: list[Path], timeout: int):
     """Run a single demo; return (exit_code, combined_output, duration_s, timed_out)."""
-    workdir = tempfile.mkdtemp()
-    cmd = [java, "-cp", os.path.join(str(lib_dir), "*"), main_class]
     start = time.monotonic()
+    if len(configs) != 1:
+        return 1, f"Expected one demo-run.json under {project / 'build/install'}, found {len(configs)}", 0, False
+    config = configs[0]
+    workdir = tempfile.mkdtemp()
     try:
+        info = json.loads(config.read_text(encoding="utf-8"))
+        # A wildcard keeps the command short on Windows even with many dependencies.
+        cmd = [java, *info["jvmArgs"], "-cp", str(config.parent / "lib" / "*"), info["mainClass"]]
         proc = subprocess.run(
             cmd,
             cwd=workdir,
@@ -88,6 +59,13 @@ def run_one(java: str, lib_dir: Path, main_class: str, timeout: int):
         code = proc.returncode
         output = proc.stdout.decode("utf-8", "replace")
         timed_out = False
+        if code == 0:
+            result_dir = Path(workdir) / "Output" / project.name
+            if not any(f.is_file() and f.stat().st_size for f in result_dir.rglob("*")):
+                code = 1
+                output += f"\n{info['mainClass']} produced no non-empty files in Output/{project.name}"
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        code, output, timed_out = 1, f"Cannot run demo using {config}: {exc}", False
     except subprocess.TimeoutExpired as exc:
         code = 124
         captured = exc.stdout.decode("utf-8", "replace") if exc.stdout else ""
@@ -116,7 +94,7 @@ def write_report(path: Path, results, suite_time: float) -> None:
             lines.append(f"  <testcase {attrs}/>")
         else:
             lines.append(f"  <testcase {attrs}>")
-            lines.append(f'    <failure message="Demo exited with code {r["code"]}">')
+            lines.append(f'    <failure message="Demo check failed (code {r["code"]})">')
             lines.append(escape(r["output"]))
             lines.append("    </failure>")
             lines.append("  </testcase>")
@@ -138,23 +116,25 @@ def main() -> int:
     demos = discover(demos_dir)
     if not demos:
         print(
-            "::error title=No demos found::No runnable demo distributions were produced under build/install",
+            "::error title=No demos found::No Java demos or demo-run.json files found",
             file=sys.stderr,
         )
         return 1
 
     java = java_command()
-    print(f"Discovered {len(demos)} runnable demo application(s) under {demos_dir}; java: {java}")
+    print(f"Discovered {len(demos)} demo application(s) under {demos_dir}; java: {java}")
     results = []
     suite_start = time.monotonic()
-    for classname, name, lib_dir, main_class in demos:
-        code, output, duration, timed_out = run_one(java, lib_dir, main_class, args.timeout)
+    for project, configs in demos:
+        name = project.name
+        classname = ".".join(project.relative_to(demos_dir).parent.parts) or name
+        code, output, duration, timed_out = run_one(java, project, configs, args.timeout)
         if code == 0:
             print(f"PASS ({duration:.0f}s): {classname}.{name}")
         else:
             note = " (timeout)" if timed_out else ""
-            print(f"::error title=Demo failed::{classname}.{name} exited with code {code}{note}")
-            print(f"----- output of {classname}.{name} (exit {code}) -----")
+            print(f"::error title=Demo failed::{classname}.{name} failed with code {code}{note}")
+            print(f"----- output of {classname}.{name} -----")
             print(output)
             print("----------------------------------------------------------")
         results.append(
@@ -169,7 +149,7 @@ def main() -> int:
     if failures:
         print(
             f"::error title=Java Demos Failed::{failures} of {len(results)} "
-            "demo application(s) returned a non-zero exit code"
+            "demo application(s) failed validation"
         )
         return 1
     return 0

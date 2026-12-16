@@ -24,11 +24,14 @@ public class PresentationInspectAndSanitize {
     static final boolean REMOVE_ACTIVEX_CONTENT = true;
     static final boolean REMOVE_COMMENTS = true;
     static final boolean REMOVE_CUSTOM_XML_PARTS = true;
+    static final boolean REMOVE_EMBEDDED_CHART_DATA = true;
     static final boolean REMOVE_MACROS = true;
     static final boolean REMOVE_METADATA = true;
     static final boolean REMOVE_NOTES = true;
     static final boolean REMOVE_OLE_OBJECTS = true;
     static final boolean REMOVE_OFF_SLIDE_CONTENT = true;
+    static final boolean REMOVE_CUSTOM_TAGS = true;
+    static final boolean REMOVE_THUMBNAIL = true;
 
     public static void main(String[] args) {
         try {
@@ -66,11 +69,14 @@ public class PresentationInspectAndSanitize {
         sanitizeOptions.setRemoveActiveXContent(REMOVE_ACTIVEX_CONTENT);
         sanitizeOptions.setRemoveComments(REMOVE_COMMENTS);
         sanitizeOptions.setRemoveCustomXmlParts(REMOVE_CUSTOM_XML_PARTS);
+        sanitizeOptions.setRemoveEmbeddedChartData(REMOVE_EMBEDDED_CHART_DATA);
         sanitizeOptions.setRemoveMacros(REMOVE_MACROS);
         sanitizeOptions.setMetadata(REMOVE_METADATA ? MetadataRemovalScope.ALL : MetadataRemovalScope.NONE);
         sanitizeOptions.setRemoveNotes(REMOVE_NOTES);
         sanitizeOptions.setRemoveOleObjects(REMOVE_OLE_OBJECTS);
         sanitizeOptions.setRemoveOffSlideContent(REMOVE_OFF_SLIDE_CONTENT);
+        sanitizeOptions.setRemoveCustomTags(REMOVE_CUSTOM_TAGS);
+        sanitizeOptions.setRemoveThumbnail(REMOVE_THUMBNAIL);
         return sanitizeOptions;
     }
     static InputStream createInspectionLog(InputStream inputStream) throws Exception {

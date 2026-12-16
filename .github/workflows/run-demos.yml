@@ -69,25 +69,17 @@ jobs:
           run-id: ${{ vars.DXVCS_RELEASE_RUN_ID }}
           github-token: ${{ secrets.DXVCS_ARTIFACTS_TOKEN }}
 
-      - name: Install the staged release package into the local Maven repository
-        if: env.DXVCS_ARTIFACTS_TOKEN != '' && vars.DXVCS_RELEASE_RUN_ID != ''
-        shell: bash
-        run: |
-          # Maven-layout staging repo; the demos' mavenLocal() picks it up ahead of Maven Central.
-          repo="${HOME}/.m2/repository"
-          mkdir -p "$repo"
-          cp -R java-release-package/. "$repo"/
-          echo "Installed the staged release package into $repo"
-
       - name: Build every demo (gradle installDist)
         shell: bash
-        run: gradle installDist --no-daemon --parallel --max-workers=2 --stacktrace
+        run: >-
+          gradle installDist --no-daemon --parallel --max-workers=2 --stacktrace
+          --init-script .github/scripts/demo-run-info.gradle
 
-      - name: Run every demo and check exit status
+      - name: Run every demo and check its output
         shell: bash
         run: |
           PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
-          "$PY" .github/scripts/run-java-demos.py . \
+          "$PY" -u .github/scripts/run-java-demos.py . \
             --report build/demo-test-results/TEST-java-demos.xml
 
       - name: Upload demo JUnit XML report

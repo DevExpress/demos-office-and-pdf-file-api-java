@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeUpcSupplemental5 {
-    static final String DEFAULT_DATA = "4210000526";
+    static final String DEFAULT_DATA = "52495";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeUpcSupplemental5.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "upc-supplemental5.png";

@@ -24,6 +24,7 @@ public class PresentationSecureDocumentLoading {
     static final boolean REMOVE_EXTERNAL_IMAGES = true;
     static final boolean REMOVE_MACROS = true;
     static final boolean REMOVE_OLE_OBJECTS = true;
+    static final boolean REMOVE_CUSTOM_TAGS = true;
     static final RestrictedHyperlinkRemovalMode RESTRICTED_HYPERLINK_REMOVAL_MODE = RestrictedHyperlinkRemovalMode.URI_ONLY;
 
     record PresentationLoadResult<T>(T outputStream, String errorMessage) {}
@@ -75,6 +76,7 @@ public class PresentationSecureDocumentLoading {
         presentationSecurityLoadingOptions.setRemoveExternalImages(REMOVE_EXTERNAL_IMAGES);
         presentationSecurityLoadingOptions.setRemoveMacros(REMOVE_MACROS);
         presentationSecurityLoadingOptions.setRemoveOleObjects(REMOVE_OLE_OBJECTS);
+        presentationSecurityLoadingOptions.setRemoveCustomTags(REMOVE_CUSTOM_TAGS);
         presentationSecurityLoadingOptions.setRestrictedHyperlinkRemovalMode(RESTRICTED_HYPERLINK_REMOVAL_MODE);
         return presentationSecurityLoadingOptions;
     }

@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeIntelligentMailPackage {
-    static final String DEFAULT_DATA = "9212391234567812345671";
+    static final String DEFAULT_DATA = "921239123456781234567";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeIntelligentMailPackage.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "intelligent-mail-package.png";

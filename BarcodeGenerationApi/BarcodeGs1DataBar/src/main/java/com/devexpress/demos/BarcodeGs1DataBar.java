@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeGs1DataBar {
-    static final String DEFAULT_DATA = "(01)09521234543213";
+    static final String DEFAULT_DATA = "010952123454321310ABC123";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeGs1DataBar.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "gs1-databar.png";

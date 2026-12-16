@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeDataMatrixGs1 {
-    static final String DEFAULT_DATA = "(01)09521234543213(10)ABC123(17)280101";
+    static final String DEFAULT_DATA = "01095212345432131728010110ABC123";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeDataMatrixGs1.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "gs1-datamatrix.png";
