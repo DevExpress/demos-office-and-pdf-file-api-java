@@ -1,5 +1,5 @@
 dependencies {
-    implementation 'com.devexpress:devexpress-docs-presentation:26.2.2'
+    implementation 'com.devexpress:devexpress-docs-presentation:26.2.3'
 }
 
 application {

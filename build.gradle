@@ -15,6 +15,7 @@ subprojects {
         ]
     }
 
+    // Run every demo from the root project folder. Demos write results to Output/<DemoName> in this folder, not in the demo project folder.
     tasks.named('run', JavaExec) {
         workingDir = rootDir
     }
@@ -28,13 +29,16 @@ subprojects {
         runtimeOnly "io.github.humbleui:skija-windows-x64:${skija_ver}"
         runtimeOnly "org.lwjgl:lwjgl:${lwjgl_ver}:natives-windows"
         runtimeOnly "org.lwjgl:lwjgl-harfbuzz:${lwjgl_ver}:natives-windows"
+        runtimeOnly "org.lwjgl:lwjgl-opengl:${lwjgl_ver}:natives-windows"
 
         runtimeOnly "io.github.humbleui:skija-linux-x64:${skija_ver}"
         runtimeOnly "org.lwjgl:lwjgl:${lwjgl_ver}:natives-linux"
         runtimeOnly "org.lwjgl:lwjgl-harfbuzz:${lwjgl_ver}:natives-linux"
+        runtimeOnly "org.lwjgl:lwjgl-opengl:${lwjgl_ver}:natives-linux"
 
         runtimeOnly "io.github.humbleui:skija-macos-arm64:${skija_ver}"
         runtimeOnly "org.lwjgl:lwjgl:${lwjgl_ver}:natives-macos-arm64"
         runtimeOnly "org.lwjgl:lwjgl-harfbuzz:${lwjgl_ver}:natives-macos-arm64"
+        runtimeOnly "org.lwjgl:lwjgl-opengl:${lwjgl_ver}:natives-macos-arm64"
     }
 }

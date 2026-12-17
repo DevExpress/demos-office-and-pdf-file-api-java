@@ -1,0 +1,11 @@
+dependencies {
+    implementation 'com.devexpress:devexpress-docs-ocr:26.2.3'
+}
+
+application {
+    mainClass = 'com.devexpress.demos.OcrRecognizeImages'
+}
+
+processResources {
+    from("$rootDir/SharedFiles/OCR/Letter_Scan.jpg") { into('SharedFiles/OCR') }
+}

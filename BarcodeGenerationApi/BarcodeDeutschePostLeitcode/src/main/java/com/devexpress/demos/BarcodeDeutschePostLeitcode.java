@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeDeutschePostLeitcode {
-    static final String DEFAULT_DATA = "12345678901234";
+    static final String DEFAULT_DATA = "1234567890123";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeDeutschePostLeitcode.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "deutsche-post-leitcode.png";

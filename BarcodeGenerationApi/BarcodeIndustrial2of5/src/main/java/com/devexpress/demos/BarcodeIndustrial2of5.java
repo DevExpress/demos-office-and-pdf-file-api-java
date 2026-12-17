@@ -7,7 +7,7 @@ import com.devexpress.system.drawing.Color;
 import java.io.*;
 
 public class BarcodeIndustrial2of5 {
-    static final String DEFAULT_DATA = "12345670";
+    static final String DEFAULT_DATA = "1234567";
     static final String OUTPUT_DIRECTORY_NAME = "Output";
     static final String OUTPUT_DIRECTORY_DEMO_NAME = BarcodeIndustrial2of5.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "industrial-2of5.png";

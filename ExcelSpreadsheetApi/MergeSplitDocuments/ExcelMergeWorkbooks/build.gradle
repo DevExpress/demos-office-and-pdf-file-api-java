@@ -1,0 +1,12 @@
+dependencies {
+    implementation 'com.devexpress:devexpress-docs-spreadsheet:26.2.3'
+}
+
+application {
+    mainClass = 'com.devexpress.demos.ExcelMergeWorkbooks'
+}
+
+processResources {
+    from("$rootDir/SharedFiles/Spreadsheet/DocumentForProtection.xlsx") { into('SharedFiles/Spreadsheet') }
+    from("$rootDir/SharedFiles/Spreadsheet/InvestmentPortfolio.xlsx") { into('SharedFiles/Spreadsheet') }
+}

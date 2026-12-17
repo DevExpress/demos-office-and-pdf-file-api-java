@@ -4,10 +4,10 @@ import com.devexpress.docs.pdf.*;
 import com.devexpress.drawing.DXImage;
 import com.devexpress.office.digitalsignatures.HashAlgorithmType;
 import com.devexpress.office.tsp.TsaClient;
-import com.devexpress.system.Uri;
 import com.devexpress.system.drawing.RectangleF;
 
 import java.io.*;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -22,7 +22,7 @@ public class PdfDigitalSignature {
     static final String OUTPUT_DIRECTORY_DEMO_NAME = PdfDigitalSignature.class.getSimpleName();
     static final String OUTPUT_FILE_NAME = "Document.pdf";
     static final String CERTIFICATE_PASSWORD = "dxdemo";
-    static final String TSA_URL = "https://www.freetsa.org/tsr";
+    static final String TSA_URL = "http://timestamp.digicert.com";
     static final HashAlgorithm CERTIFICATE_HASH_ALGORITHM = HashAlgorithm.SHA_256;
     static final HashAlgorithmType TSA_HASH_ALGORITHM = HashAlgorithmType.SHA_256;
     static final boolean SHOW_DATE = true;
@@ -101,7 +101,7 @@ public class PdfDigitalSignature {
                 else
                     buildSignatureAppearance(signatureWidget, dxImage, signatureOptions, appearanceSettings);
 
-                TsaClient tsaClient = new TsaClient(new Uri(TSA_URL), tsaHashAlgorithm, httpClient);
+                TsaClient tsaClient = new TsaClient(URI.create(TSA_URL), tsaHashAlgorithm, httpClient);
 
                 Pkcs7DocumentSigner documentSigner = new Pkcs7DocumentSigner(signatureOptions, tsaClient);
                 doc.addSignature(signatureField, documentSigner);

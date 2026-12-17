@@ -1,0 +1,11 @@
+dependencies {
+    implementation 'com.devexpress:devexpress-docs-spreadsheet:26.2.3'
+}
+
+application {
+    mainClass = 'com.devexpress.demos.ExcelSplitWorkbooks'
+}
+
+processResources {
+    from("$rootDir/SharedFiles/Spreadsheet/TrendlineAnalysis_Template.xlsx") { into('SharedFiles/Spreadsheet') }
+}

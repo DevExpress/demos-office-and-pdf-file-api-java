@@ -1,0 +1,28 @@
+import groovy.json.JsonOutput
+
+allprojects { p ->
+    p.plugins.withId('application') {
+        // A published version on Maven Central must not shadow the staged build.
+        def stagedRepo = new File(p.rootDir, 'java-release-package')
+        if (stagedRepo.isDirectory()) {
+            p.repositories.exclusiveContent {
+                forRepository { p.repositories.maven { url = stagedRepo.toURI() } }
+                filter { includeGroupAndSubgroups('com.devexpress') }
+            }
+        }
+
+        def app = p.extensions.getByType(JavaApplication)
+        p.tasks.named('installDist', Sync).configure { install ->
+            def runInfo = app.mainClass.map { main ->
+                JsonOutput.toJson([mainClass: main, jvmArgs: app.applicationDefaultJvmArgs.toList()])
+            }
+            inputs.property('demoRunInfo', runInfo).optional(true)
+            doLast {
+                // Intermediate projects also apply the application plugin but have no main class.
+                if (runInfo.isPresent()) {
+                    new File(install.destinationDir, 'demo-run.json').setText(runInfo.get(), 'UTF-8')
+                }
+            }
+        }
+    }
+}
